@@ -40,6 +40,12 @@ while read -r plugin; do
 done < <(jq -r '.enabledPlugins | to_entries[] | select(.value) | .key' "$settings")
 
 npx -y claude-mem telemetry disable </dev/null || failed+=("claude-mem telemetry disable")
+# Hide its memory list at the start of each session. Claude still gets it.
+mem=$(jq '.CLAUDE_MEM_CONTEXT_SHOW_TERMINAL_OUTPUT = "false"' ~/.claude-mem/settings.json) &&
+  echo "$mem" >~/.claude-mem/settings.json || failed+=("claude-mem quiet start")
+
+# Hide ponytail's cost and tokens panel. `/ponytail band` brings it back.
+echo off >~/.claude/.ponytail-band
 
 if [ ${#failed[@]} -gt 0 ]; then
   printf 'claude: failed: %s\n' "${failed[@]}" >&2
