@@ -41,7 +41,7 @@ main() {
   [ -d "$repo/.git" ] || git clone https://github.com/r-priyam/dotfiles.git "$repo"
   git -C "$repo" config core.hooksPath .githooks
 
-  export PATH="$HOME/.local/bin:$PATH"
+  export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
   command -v mise >/dev/null || curl -fsSL https://mise.run | sh
 
   # mise reads its global config from the repo.
