@@ -1,0 +1,40 @@
+#!/bin/bash
+#MISE description="GitHub: sign in, and sign commits with a key made on this Mac"
+#MISE interactive=true
+set -euo pipefail
+export PATH="/opt/homebrew/bin:$PATH"
+
+gh auth token >/dev/null 2>&1 ||
+  gh auth login --hostname github.com --git-protocol https --web --scopes write:gpg_key
+
+mkdir -p ~/.gnupg && chmod 700 ~/.gnupg
+if ! grep -qs '^pinentry-program' ~/.gnupg/gpg-agent.conf; then
+  echo "pinentry-program /opt/homebrew/bin/pinentry-mac" >>~/.gnupg/gpg-agent.conf
+  gpgconf --kill gpg-agent
+fi
+
+email=$(git config --global --includes user.email)
+fingerprint() { # empty if there is no key yet
+  { gpg --list-secret-keys --with-colons "<$email>" 2>/dev/null || true; } | awk -F: '$1 == "fpr" && !n++ {print $10}'
+}
+key=$(fingerprint)
+if [ -z "$key" ]; then
+  echo "Making a signing key for $email. Choose a passphrase and tick Save in Keychain."
+  gpg --batch --quick-generate-key "$(git config --global --includes user.name) <$email>" ed25519 sign never
+  key=$(fingerprint)
+fi
+
+user=$(gh api user --jq .login)
+if ! gh api "users/$user/gpg_keys" --jq '.[].key_id' | grep -qx "${key: -16}"; then
+  # An older login may lack permission to add keys.
+  gpg --armor --export "$key" | gh gpg-key add - --title "$(hostname -s)" || {
+    gh auth refresh --hostname github.com --scopes write:gpg_key
+    gpg --armor --export "$key" | gh gpg-key add - --title "$(hostname -s)"
+  }
+fi
+
+# Last, so commits never need a key that isn't ready.
+git config --file ~/.gitconfig.local user.signingkey "$key"
+git config --file ~/.gitconfig.local gpg.program /opt/homebrew/bin/gpg
+git config --file ~/.gitconfig.local commit.gpgsign true
+git config --file ~/.gitconfig.local tag.gpgsign true

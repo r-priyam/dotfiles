@@ -1,0 +1,36 @@
+#!/bin/bash
+#MISE description="Claude Code: install, shared settings, MCP servers, plugins"
+set -euo pipefail
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+settings=~/Documents/dotfiles/claude/settings.json
+failed=()
+
+command -v claude >/dev/null || curl -fsSL https://claude.ai/install.sh | bash
+python3 -I ~/Documents/dotfiles/claude/settings.py apply
+
+# Serena doesn't support Python 3.15 yet, so it gets its own 3.13.
+command -v serena >/dev/null || uv tool install -p 3.13 serena-agent==2.1.0
+[ -d ~/.serena ] || serena init
+claude mcp get serena >/dev/null 2>&1 ||
+  claude mcp add --scope user serena -- serena start-mcp-server --context claude-code --project-from-cwd
+claude mcp get codebase-memory-mcp >/dev/null 2>&1 ||
+  claude mcp add --scope user codebase-memory-mcp -- codebase-memory-mcp
+
+known=$(claude plugin marketplace list --json </dev/null)
+while read -r name repo; do
+  jq -e --arg n "$name" 'any(.[]; .name == $n)' <<<"$known" >/dev/null && continue
+  claude plugin marketplace add "$repo" </dev/null || failed+=("marketplace $repo")
+done < <(jq -r '.extraKnownMarketplaces | to_entries[] | "\(.key) \(.value.source.repo)"' "$settings")
+
+installed=$(claude plugin list --json </dev/null)
+while read -r plugin; do
+  jq -e --arg p "$plugin" 'any(.[]; .id == $p)' <<<"$installed" >/dev/null && continue
+  claude plugin install "$plugin" </dev/null || failed+=("plugin $plugin")
+done < <(jq -r '.enabledPlugins | to_entries[] | select(.value) | .key' "$settings")
+
+npx -y claude-mem telemetry disable </dev/null || failed+=("claude-mem telemetry disable")
+
+if [ ${#failed[@]} -gt 0 ]; then
+  printf 'claude: failed: %s\n' "${failed[@]}" >&2
+  echo "claude: run 'mise run claude' to retry" >&2
+fi

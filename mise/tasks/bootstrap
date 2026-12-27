@@ -1,0 +1,4 @@
+#!/bin/bash
+#MISE description="Last step of `mise bootstrap`: whatever the config files can't do"
+#MISE depends=["claude", "github", "macos-extras"]
+echo "Done. Next steps by hand are in ~/Documents/dotfiles/README.md"

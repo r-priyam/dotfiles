@@ -1,0 +1,38 @@
+#!/bin/bash
+#MISE description="Power, default apps, and first settings for Loop and Vicinae"
+set -euo pipefail
+export PATH="/opt/homebrew/bin:$PATH"
+
+# MacBooks: never sleep on the charger, high power mode where the chip has it. Asks for sudo only when something differs.
+power() { # power -c|-b SETTING VALUE...
+  local flag=$1 section; shift
+  [ "$flag" = -c ] && section='AC Power' || section='Battery Power'
+  local now
+  now=$(pmset -g custom | awk -v s="$section:" '/^[A-Z].*:$/{on=($0==s)} on{print $1, $2}')
+  local i args=("$@")
+  for ((i = 0; i < ${#args[@]}; i += 2)); do
+    grep -qx "${args[i]} ${args[i + 1]}" <<<"$now" || {
+      sudo pmset "$flag" "$@"; return
+    }
+  done
+}
+if pmset -g batt | grep -q InternalBattery; then # desktops: see config.desktop.toml
+  high=()
+  if pmset -g cap | grep -q highpowermode; then high=(powermode 2); fi
+  power -c sleep 0 displaysleep 0 ${high[@]+"${high[@]}"}
+  power -b displaysleep 30 ${high[@]+"${high[@]}"}
+fi
+
+# Default apps. macOS asks you to confirm the browser.
+is_default() { duti -x "$1" 2>/dev/null | grep -q "$2"; }
+for ext in json csv; do
+  is_default $ext com.microsoft.VSCode || duti -s com.microsoft.VSCode .$ext all || echo "macos-extras: set the default app for .$ext by hand"
+done
+is_default html com.google.Chrome || open -a "Google Chrome" --args --make-default-browser
+
+# First run only, so later changes made in the apps are kept.
+defaults read com.MrKai77.Loop trigger >/dev/null 2>&1 || defaults import com.MrKai77.Loop ~/Documents/dotfiles/loop/loop.plist
+if [ ! -e ~/.config/vicinae/settings.json ]; then
+  mkdir -p ~/.config/vicinae
+  echo '{ "imports": ["base.json"] }' >~/.config/vicinae/settings.json
+fi
