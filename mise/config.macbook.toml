@@ -1,0 +1,5 @@
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.controlcenter"
+key = "BatteryShowPercentage"
+host = "current"
+value = true
