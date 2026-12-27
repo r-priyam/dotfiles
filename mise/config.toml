@@ -1,0 +1,11 @@
+min_version = "2026.12.19"
+
+[bootstrap.macos]
+command_line_tools = true  # git, make, clang
+
+[bootstrap.brew]
+adopt = true  # keep apps that are already installed instead of replacing them
+
+[bootstrap.hooks]
+post-packages = "~/Documents/dotfiles/rex/install.sh"  # no Homebrew cask; the Dock list needs it installed
+post-defaults = "killall Dock Finder SystemUIServer ControlCenter 2>/dev/null || true"

@@ -1,0 +1,46 @@
+[bootstrap.packages]
+"brew:starship" = "latest"
+"brew:zsh-autosuggestions" = "latest"
+"brew:zsh-syntax-highlighting" = "latest"
+"brew:fzf" = "latest"
+"brew:zoxide" = "latest"
+
+"brew:eza" = "latest"
+"brew:bat" = "latest"
+"brew:ripgrep" = "latest"
+"brew:jq" = "latest"
+"brew:yq" = "latest"
+"brew:neovim" = "latest"
+"brew:tree" = "latest"
+"brew:watch" = "latest"
+"brew:htop" = "latest"
+"brew:wget" = "latest"
+"brew:bash" = "latest"  # Apple's is 3.2
+
+"brew:git" = "latest"
+"brew:git-lfs" = "latest"
+"brew:gh" = "latest"
+"brew:gnupg" = "latest"
+"brew:pinentry-mac" = "latest"
+
+"brew:golang-migrate" = "latest"
+"brew:temporal" = "latest"  # Temporal CLI; mise's own `temporal` is the server
+"brew:libpq" = "latest"  # psql; zsh/.zprofile puts it on PATH
+"brew-cask:docker-desktop" = "latest"
+
+"brew:mas" = "latest"
+"brew:duti" = "latest"
+
+"brew-cask:google-chrome" = "latest"
+"brew-cask:visual-studio-code" = "latest"
+"brew-cask:zed" = "latest"
+"brew-cask:claude" = "latest"
+"brew-cask:1password" = "latest"
+"brew-cask:whatsapp" = "latest"
+"brew-cask:vicinae" = "latest"  # launcher; replaces Spotlight and Raycast
+"brew-cask:vorssaint" = "latest"  # keep awake, monitors, app switcher, stats
+"brew-cask:loop" = "latest"  # windows
+"brew-cask:font-jetbrains-mono-nerd-font" = "latest"
+
+# App Store: sign in first, then run `mise bootstrap` again
+"mas:1284863847" = "latest"  # Unsplash Wallpapers
