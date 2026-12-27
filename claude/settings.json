@@ -187,6 +187,7 @@
     }
   },
   "tui": "fullscreen",
+  "viewMode": "focus",
   "theme": "auto",
   "autoCompactEnabled": true,
   "autoCompactWindow": 500000,
