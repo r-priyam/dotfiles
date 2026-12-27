@@ -5,7 +5,8 @@ REX="${REX_BIN_DIR:+$REX_BIN_DIR/}rex"
 command -v "$REX" >/dev/null || REX="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
 C=(${1:+-C "$1"})
 
-s() { "$REX" "${C[@]}" do "client.setting.$1" "${@:2}"; }
+# Rex renames settings between versions, so skip one it does not know.
+s() { "$REX" ${C[@]+"${C[@]}"} do "client.setting.$1" "${@:2}" || echo "rex: skipped $1" >&2; }
 
 s terminal.typography.font value="JetBrainsMono Nerd Font"
 s terminal.typography.size value=15.5
@@ -18,8 +19,8 @@ s terminal.selection.copy_on_select value=true         # selecting text copies i
 s terminal.selection.play_animation_on_copy value=true # shine across the selection to confirm the copy
 s interface.pane_padding.horizontal value=8
 s interface.pane_padding.vertical value=8
-s interface.active_panes.fade value=surface # dim only the background of unfocused panes; text stays readable
-"$REX" "${C[@]}" do client.theme.import path="$(cd "$(dirname "$0")" && pwd)/themes/Ayu"
+s interface.inactive_panes.content_opacity value=100 # keep text in unfocused panes readable; Rex still dims their background
+"$REX" ${C[@]+"${C[@]}"} do client.theme.import path="$(cd "$(dirname "$0")" && pwd)/themes/Ayu"
 s themes.dark.palette value=Ayu
 s themes.light.palette value=Ayu
 s notifications.activity.system_notifications value=true
