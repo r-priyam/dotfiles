@@ -4,14 +4,6 @@ autohide_delay = 0
 autohide_time_modifier = 0.5
 tilesize = 55
 show_recents = false
-apps = [
-  "/Applications/Google Chrome.app",
-  "/Applications/Rex.app",
-  "/Applications/Visual Studio Code.app",
-  "/Applications/Zed.app",
-  "/Applications/Claude.app",
-  "/System/Applications/Music.app",
-]
 
 [bootstrap.settings.macos.finder]
 show_pathbar = true
