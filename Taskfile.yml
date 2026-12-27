@@ -43,5 +43,5 @@ tasks:
       - yamlfmt -formatter retain_line_breaks_single=true .github Taskfile.yml
       - shfmt -w -i 2 -ci install.sh .githooks/* mise/tasks/* rex/*.sh
       - shfmt -w -i 2 -ci -ln zsh zsh/.zprofile zsh/.zshrc zsh/*.zsh
-      - ruff format --no-cache claude rex
+      - ruff format --no-cache claude
       - stylua --indent-type Spaces --indent-width 2 rex/init.lua
