@@ -36,3 +36,6 @@ if [ ! -e ~/.config/vicinae/settings.json ]; then
   mkdir -p ~/.config/vicinae
   echo '{ "imports": ["base.json"] }' >~/.config/vicinae/settings.json
 fi
+
+# Hides the "Last login" line in new terminal tabs.
+touch ~/.hushlogin
