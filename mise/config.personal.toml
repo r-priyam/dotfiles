@@ -4,11 +4,11 @@
 [bootstrap.settings.macos.dock]
 apps = [
   "/Applications/Discord.app",
-  "/Applications/WhatsApp.app",
   "/Applications/Google Chrome.app",
   "/Applications/Rex.app",
   "/Applications/Visual Studio Code.app",
   "/Applications/Zed.app",
   "/Applications/Claude.app",
   "/System/Applications/Music.app",
+  "/Applications/WhatsApp.app",
 ]
