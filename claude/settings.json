@@ -60,28 +60,6 @@
             "command": "serena-hooks auto-approve --client=claude-code"
           }
         ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "rtk hook claude"
-          }
-        ]
-      },
-      {
-        "matcher": "Grep|Glob|Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "codebase-memory-mcp",
-            "args": [
-              "hook-augment"
-            ],
-            "timeout": 5
-          }
-        ]
       }
     ],
     "SessionStart": [
@@ -91,58 +69,6 @@
           {
             "type": "command",
             "command": "serena-hooks activate --client=claude-code"
-          }
-        ]
-      },
-      {
-        "matcher": "startup",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "codebase-memory-mcp",
-            "args": [
-              "hook-augment"
-            ],
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "resume",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "codebase-memory-mcp",
-            "args": [
-              "hook-augment"
-            ],
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "clear",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "codebase-memory-mcp",
-            "args": [
-              "hook-augment"
-            ],
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "compact",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "codebase-memory-mcp",
-            "args": [
-              "hook-augment"
-            ],
-            "timeout": 5
           }
         ]
       },
@@ -163,36 +89,6 @@
           {
             "type": "command",
             "command": "serena-hooks cleanup --client=claude-code"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Read",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "codebase-memory-mcp",
-            "args": [
-              "hook-augment"
-            ],
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "SubagentStart": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "codebase-memory-mcp",
-            "args": [
-              "hook-augment"
-            ],
-            "timeout": 5
           }
         ]
       }
