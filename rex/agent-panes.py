@@ -12,6 +12,7 @@ by another subagent opens below its parent's pane. Each pane reports its state
 to Rex (Program Status Protocol), so the tab header shows a spinner while
 agents run. The tab closes with its last pane.
 """
+
 import base64
 import fcntl
 import json
@@ -21,10 +22,14 @@ import subprocess
 import sys
 import time
 
-STATE = os.path.expanduser("~/.local/state/rex-sessions/agent-panes")  # agent id -> pane
+STATE = os.path.expanduser(
+    "~/.local/state/rex-sessions/agent-panes"
+)  # agent id -> pane
 REX = (
     shutil.which("rex")
-    or (os.environ.get("REX_BIN_DIR") and os.path.join(os.environ["REX_BIN_DIR"], "rex"))
+    or (
+        os.environ.get("REX_BIN_DIR") and os.path.join(os.environ["REX_BIN_DIR"], "rex")
+    )
     or "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
 )
 DIM, BOLD, RED, CYAN, OFF = "\033[2m", "\033[1m", "\033[31m", "\033[36m", "\033[0m"
@@ -36,7 +41,15 @@ def rex_json(*args):
 
 
 def watch_cmd(transcript):
-    return ["--shell=none", "--", sys.executable, "-I", os.path.abspath(__file__), "watch", transcript]
+    return [
+        "--shell=none",
+        "--",
+        sys.executable,
+        "-I",
+        os.path.abspath(__file__),
+        "watch",
+        transcript,
+    ]
 
 
 def hook():
@@ -45,25 +58,44 @@ def hook():
     if not (claude_pane and session):
         return  # not running inside Rex
     agent = event["agent_id"]
-    transcript = os.path.join(event["transcript_path"][:-len(".jsonl")], "subagents", f"agent-{agent}.jsonl")
+    transcript = os.path.join(
+        event["transcript_path"][: -len(".jsonl")], "subagents", f"agent-{agent}.jsonl"
+    )
     # The agent's meta file (description, parent) is written after this hook
     # returns, so open the pane from a detached process that waits for it.
-    subprocess.Popen([sys.executable, "-I", os.path.abspath(__file__), "open", session, claude_pane, agent, transcript],
-                     start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.Popen(
+        [
+            sys.executable,
+            "-I",
+            os.path.abspath(__file__),
+            "open",
+            session,
+            claude_pane,
+            agent,
+            transcript,
+        ],
+        start_new_session=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
 
 
 def open_pane(session, claude_pane, agent, transcript):
     meta = {}
     for _ in range(50):
         try:
-            with open(transcript[:-len(".jsonl")] + ".meta.json") as f:
+            with open(transcript[: -len(".jsonl")] + ".meta.json") as f:
                 meta = json.load(f)
             break
         except (OSError, ValueError):
             time.sleep(0.1)
-    label = f"{meta.get('agentType', 'agent')}: {meta.get('description', '')}".strip(": ")
+    label = f"{meta.get('agentType', 'agent')}: {meta.get('description', '')}".strip(
+        ": "
+    )
     os.makedirs(STATE, exist_ok=True)
-    last = os.path.join(STATE, claude_pane.replace(":", "_"))  # newest pane in this Claude's agents tab
+    last = os.path.join(
+        STATE, claude_pane.replace(":", "_")
+    )  # newest pane in this Claude's agents tab
     parent = os.path.join(STATE, meta.get("parentAgentId") or "-")
     # Parallel agents start together; one at a time, or each would open its own tab.
     with open(last + ".lock", "w") as lock:
@@ -74,17 +106,37 @@ def open_pane(session, claude_pane, agent, transcript):
         for anchor_file, direction in ((parent, "below"), (last, "right")):
             if os.path.exists(anchor_file):
                 with open(anchor_file) as f:
-                    res = rex_json("split", "-b", f.read(), f"--split={direction}", "--focus=false",
-                                   "--label", label, "--json", *watch_cmd(transcript))
+                    res = rex_json(
+                        "split",
+                        "-b",
+                        f.read(),
+                        f"--split={direction}",
+                        "--focus=false",
+                        "--label",
+                        label,
+                        "--json",
+                        *watch_cmd(transcript),
+                    )
                 if res:
                     pane = res["block_ids"][0]
                     break
         if not pane:
-            res = rex_json("window", "new", "-s", session, "agents", "--focus=false", "--json", *watch_cmd(transcript))
+            res = rex_json(
+                "window",
+                "new",
+                "-s",
+                session,
+                "agents",
+                "--focus=false",
+                "--json",
+                *watch_cmd(transcript),
+            )
             if not res:
                 return
             pane = res["block_ids"][0]
-            subprocess.run([REX, "block", "rename", pane, label], capture_output=True, timeout=5)
+            subprocess.run(
+                [REX, "block", "rename", pane, label], capture_output=True, timeout=5
+            )
         for path in (last, os.path.join(STATE, agent)):
             with open(path, "w") as f:
                 f.write(pane)
@@ -92,12 +144,28 @@ def open_pane(session, claude_pane, agent, transcript):
 
 def status(state, title, msg=""):
     """Tell Rex what this pane's agent is doing (OSC 7501)."""
-    b64 = lambda t: base64.b64encode("".join(c for c in t if c.isprintable())[:150].encode()).decode()
-    print(f"\033]7501;state={state}:app=claude-code:title={b64(title)}:msg={b64(msg)}\033\\", end="", flush=True)
+    b64 = lambda t: base64.b64encode(
+        "".join(c for c in t if c.isprintable())[:150].encode()
+    ).decode()
+    print(
+        f"\033]7501;state={state}:app=claude-code:title={b64(title)}:msg={b64(msg)}\033\\",
+        end="",
+        flush=True,
+    )
 
 
 def summary(tool_input):
-    for key in ("description", "command", "file_path", "url", "pattern", "query", "prompt", "path", "message"):
+    for key in (
+        "description",
+        "command",
+        "file_path",
+        "url",
+        "pattern",
+        "query",
+        "prompt",
+        "path",
+        "message",
+    ):
         if tool_input.get(key):
             return str(tool_input[key]).splitlines()[0]
     return ""
@@ -116,7 +184,9 @@ def show(entry, width):
                 print(part["text"].strip() + "\n")
             elif part.get("type") == "tool_use":
                 line = f"{part['name']} {summary(part.get('input') or {})}"
-                print(f"{CYAN}▸ {part['name']}{OFF} {DIM}{line[len(part['name']) + 1:][:width - 4 - len(part['name'])]}{OFF}")
+                print(
+                    f"{CYAN}▸ {part['name']}{OFF} {DIM}{line[len(part['name']) + 1 :][: width - 4 - len(part['name'])]}{OFF}"
+                )
     elif entry.get("type") == "user" and isinstance(content, list):
         for part in content:
             if part.get("type") == "tool_result" and part.get("is_error"):
@@ -133,7 +203,7 @@ def finished(meta_path):
 
 
 def watch(transcript):
-    meta_path = transcript[:-len(".jsonl")] + ".meta.json"
+    meta_path = transcript[: -len(".jsonl")] + ".meta.json"
     f, buf, idle, title = None, "", 0, ""
     while True:
         if not title:
@@ -162,7 +232,7 @@ def watch(transcript):
         if finished(meta_path) or idle > 1800:  # ponytail: 30 min silent = Claude died
             print(f"{DIM}— done —{OFF}")
             status("done", title)
-            agent = os.path.basename(transcript)[len("agent-"):-len(".jsonl")]
+            agent = os.path.basename(transcript)[len("agent-") : -len(".jsonl")]
             if os.path.exists(os.path.join(STATE, agent)):
                 os.remove(os.path.join(STATE, agent))
             time.sleep(3)  # long enough to read the last line; then the pane closes
