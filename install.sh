@@ -1,37 +1,69 @@
-#!/bin/sh
-# install.sh: link every config in this repo into place. Safe to re-run.
-# A real file already at a target is moved to <target>.bak first.
-# System settings are separate: ./macos.sh
-set -eu
-D=$(cd "$(dirname "$0")" && pwd)
+#!/bin/bash
+set -euo pipefail
 
-link() {  # link REPO_PATH TARGET
-  mkdir -p "$(dirname "$2")"
-  if [ -e "$2" ] && [ ! -L "$2" ]; then
-    mv "$2" "$2.bak"
-    echo "moved old $2 to $2.bak"
-  fi
-  ln -sfn "$D/$1" "$2"
-  echo "$2 -> $1"
+repo=~/Documents/dotfiles
+answers=$repo/mise/miserc.local.toml
+
+choose() {
+  local question=$1 default=$2 reply i; shift 2
+  while true; do
+    printf '\n%s\n' "$question" >/dev/tty
+    for ((i = 1; i <= $#; i++)); do printf '  %d) %s\n' "$i" "${!i%%=*}" >/dev/tty; done
+    printf 'Choice [%d]: ' "$default" >/dev/tty
+    read -r reply </dev/tty || exit 1
+    reply=${reply:-$default}
+    if [[ $reply =~ ^[0-9]$ ]] && ((reply >= 1 && reply <= $#)); then
+      choice=${!reply#*=}
+      return
+    fi
+  done
 }
 
-# Claude Code. settings.json is merged, not linked: it also holds machine-only keys.
-link claude/CLAUDE.md         ~/.claude/CLAUDE.md
-link claude/RTK.md            ~/.claude/RTK.md
-link claude/keybindings.json  ~/.claude/keybindings.json
-python3 -I "$D/claude/settings.py" apply
+main() {
+  local ask=no machine use guess=2
+  if [ "${1:-}" = --ask ]; then
+    ask=yes; shift
+  fi
 
-# Git. Machine-only settings go in ~/.gitconfig.local.
-link git/config  ~/.config/git/config
-link git/ignore  ~/.config/git/ignore
-if [ -f ~/.gitconfig ]; then
-  mv ~/.gitconfig ~/.gitconfig.bak  # it would override ~/.config/git/config
-  echo "moved old ~/.gitconfig to ~/.gitconfig.bak"
-fi
+  if [ "$(defaults read com.apple.finder FXICloudDriveDocuments 2>/dev/null)" = 1 ]; then
+    echo "iCloud is syncing your Documents folder, where the dotfiles live."
+    echo "Turn off Desktop & Documents Folders under iCloud > Drive, then run this again."
+    open "x-apple.systempreferences:com.apple.systempreferences.AppleIDSettings:icloud"
+    exit 1
+  fi
 
-# Terminal and prompt
-link rex/init.lua            ~/.config/rex/init.lua
-link starship/starship.toml  ~/.config/starship.toml
-link wezterm/wezterm.lua     ~/.config/wezterm/wezterm.lua
+  if ! xcode-select -p >/dev/null 2>&1; then
+    xcode-select --install || true
+    echo "Click Install in the window that opened. Waiting for it to finish..."
+    until xcode-select -p >/dev/null 2>&1; do sleep 5; done
+  fi
 
-echo "Done. Rex app settings: rex/settings.sh   macOS settings: ./macos.sh"
+  [ -d "$repo/.git" ] || git clone https://github.com/r-priyam/dotfiles.git "$repo"
+  git -C "$repo" config core.hooksPath .githooks
+
+  export PATH="$HOME/.local/bin:$PATH"
+  command -v mise >/dev/null || curl -fsSL https://mise.run | sh
+
+  # mise reads its global config from the repo.
+  if [ "$(readlink ~/.config/mise || true)" != "$repo/mise" ]; then
+    mkdir -p ~/.config
+    if [ -e ~/.config/mise ] || [ -L ~/.config/mise ]; then
+      mv ~/.config/mise ~/.config/mise.bak-"$(date +%Y%m%d%H%M%S)"
+      echo "Moved your old ~/.config/mise aside."
+    fi
+    ln -s "$repo/mise" ~/.config/mise
+  fi
+
+  if [ "$ask" = yes ] || [ ! -f "$answers" ]; then
+    pmset -g batt | grep -q InternalBattery && guess=1
+    choose "What kind of Mac is this?" "$guess" "MacBook=macbook" "Desktop Mac (mini, Studio, iMac)=desktop"
+    machine=$choice
+    choose "What is it for?" 1 "Personal=personal" "Work=work"
+    use=$choice
+    printf 'env = ["%s", "%s"]\n' "$machine" "$use" >"$answers"
+  fi
+  echo "Setting up: $(cat "$answers")"
+  cd ~ && mise bootstrap "$@" </dev/tty
+}
+
+main "$@"
