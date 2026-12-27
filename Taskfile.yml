@@ -1,0 +1,47 @@
+version: "3"
+
+tasks:
+  default:
+    desc: List the tasks
+    cmds: [task --list]
+    silent: true
+
+  setup:
+    desc: Set up this Mac, or apply changes ("task setup -- --ask" changes your answers)
+    interactive: true
+    cmds: ["./install.sh {{.CLI_ARGS}}"]
+
+  status:
+    desc: Show what is missing or different on this Mac
+    cmds: [mise -C ~ bootstrap status]
+
+  sync:
+    desc: Get the latest from GitHub and apply it
+    interactive: true
+    cmds: [mise -C ~ bootstrap --update]
+
+  update:
+    desc: Update mise, all tools and all apps
+    interactive: true
+    cmds:
+      - mise self-update --yes
+      # On its own, because --bump would move Node past LTS.
+      - mise -C ~ use --path {{.TASKFILE_DIR}}/mise/conf.d/tools.toml --pin node@lts
+      - mise -C ~ ls --global --no-header | awk '$1 != "node" {print $1}' | xargs mise -C ~ upgrade --bump
+      - mise -C ~ bootstrap packages upgrade
+      - git diff --stat
+
+  github:
+    desc: Sign in to GitHub and set up signed commits
+    interactive: true
+    cmds: [mise/tasks/github]
+
+  fmt:
+    desc: Format every file
+    cmds:
+      - tombi format
+      - yamlfmt -formatter retain_line_breaks_single=true .github Taskfile.yml
+      - shfmt -w -i 2 -ci install.sh .githooks/* mise/tasks/* rex/*.sh
+      - shfmt -w -i 2 -ci -ln zsh zsh/.zprofile zsh/.zshrc zsh/*.zsh
+      - ruff format --no-cache claude rex
+      - stylua --indent-type Spaces --indent-width 2 rex/init.lua
