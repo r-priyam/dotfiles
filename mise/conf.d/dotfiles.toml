@@ -1,0 +1,18 @@
+[dotfiles]
+"~/.zprofile" = "~/Documents/dotfiles/zsh/.zprofile"
+"~/.zshrc" = "~/Documents/dotfiles/zsh/.zshrc"
+"~/.config/zsh/aliases.zsh" = "~/Documents/dotfiles/zsh/aliases.zsh"
+"~/.config/zsh/functions.zsh" = "~/Documents/dotfiles/zsh/functions.zsh"
+
+"~/.config/git/config" = "~/Documents/dotfiles/git/config"
+"~/.config/git/ignore" = "~/Documents/dotfiles/git/ignore"
+
+"~/.config/starship.toml" = "~/Documents/dotfiles/starship/starship.toml"
+"~/.config/rex/init.lua" = "~/Documents/dotfiles/rex/init.lua"
+"~/.config/vicinae/base.json" = "~/Documents/dotfiles/vicinae/base.json"
+
+# claude/settings.json is merged by the `claude` task instead: Claude Code
+# also keeps machine-only keys in that file.
+"~/.claude/CLAUDE.md" = "~/Documents/dotfiles/claude/CLAUDE.md"
+"~/.claude/RTK.md" = "~/Documents/dotfiles/claude/RTK.md"
+"~/.claude/keybindings.json" = "~/Documents/dotfiles/claude/keybindings.json"
