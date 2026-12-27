@@ -1,0 +1,14 @@
+[bootstrap.packages]
+"brew-cask:discord" = "latest"
+
+# Replaces the shared list in conf.d/macos.toml, so change both.
+[bootstrap.settings.macos.dock]
+apps = [
+  "/Applications/Discord.app",
+  "/Applications/Google Chrome.app",
+  "/Applications/Rex.app",
+  "/Applications/Visual Studio Code.app",
+  "/Applications/Zed.app",
+  "/Applications/Claude.app",
+  "/System/Applications/Music.app",
+]
