@@ -4,6 +4,7 @@ python = "3.15.3"
 go = "1.27.5"
 rust = "1.101.0"
 
+bun = "1.5.0"  # claude-mem needs it
 pnpm = "12.31.0"
 uv = "0.14.0"
 poetry = "2.5.3"
