@@ -18,7 +18,9 @@ tasks:
   sync:
     desc: Get the latest from GitHub and apply it
     interactive: true
-    cmds: [mise -C ~ bootstrap --update]
+    cmds:
+      - git pull --ff-only
+      - ./install.sh {{.CLI_ARGS}}
 
   update:
     desc: Update mise, all tools and all apps
