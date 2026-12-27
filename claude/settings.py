@@ -9,6 +9,7 @@ Only keys already in claude/settings.json move either way. Everything else in
 public. To share a new key, add it to claude/settings.json once, then `save`.
 Paths into this repo are stored as {dotfiles}, so the clone can live anywhere.
 """
+
 import json
 import os
 import sys
@@ -42,7 +43,13 @@ def main():
         print(f"~/.claude/settings.json: {', '.join(changed) or 'already up to date'}")
     elif cmd == "save":
         shared = {k: live[k] for k in repo if k in live}
-        write(REPO, None, json.dumps(shared, indent=2, ensure_ascii=False).replace(DOTFILES, "{dotfiles}"))
+        write(
+            REPO,
+            None,
+            json.dumps(shared, indent=2, ensure_ascii=False).replace(
+                DOTFILES, "{dotfiles}"
+            ),
+        )
         print(f"saved {len(shared)} keys to claude/settings.json")
     else:
         sys.exit(__doc__)
