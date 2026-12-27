@@ -155,9 +155,9 @@ value = 1200
 
 [[bootstrap.settings.macos.defaults_entries]]
 domain = "com.apple.universalcontrol"
-key = "DisableMagicEdges"  # don't push the pointer through to another Mac
+key = "DisableMagicEdges"  # false: push the pointer through a screen edge to reach another Mac or iPad
 host = "current"
-value = true
+value = false
 
 # Menu bar: 2 shows an item, 8 hides it.
 [[bootstrap.settings.macos.defaults_entries]]
