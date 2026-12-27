@@ -63,9 +63,6 @@ showsClicks = true
 "Assistant Enabled" = false  # Siri
 "Dictation Enabled" = false
 
-[bootstrap.settings.macos.defaults."com.apple.Siri"]
-StatusMenuVisible = false
-
 [bootstrap.settings.macos.defaults."com.apple.TextInputMenu"]
 visible = false
 
