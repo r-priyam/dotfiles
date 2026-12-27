@@ -23,6 +23,11 @@ wvous-br-corner = 1  # bottom-right hot corner off
 [bootstrap.settings.macos.defaults."com.apple.finder"]
 FXRemoveOldTrashItems = true  # empty items from the Trash after 30 days
 
+# No .DS_Store files on network or USB drives. macOS has no switch for its own disk.
+[bootstrap.settings.macos.defaults."com.apple.desktopservices"]
+DSDontWriteNetworkStores = true
+DSDontWriteUSBStores = true
+
 [bootstrap.settings.macos.defaults.NSGlobalDomain]
 AppleScrollerPagingBehavior = true  # clicking the scroll bar jumps to that spot
 AppleShowAllExtensions = true
