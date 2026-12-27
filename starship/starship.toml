@@ -1,8 +1,5 @@
 "$schema" = "https://starship.rs/config-schema.json"
 
-# Left: where you are and git state. Right: toolchain, cluster, last command time.
-#   dotfiles/rex  main ✚1 ?2                          3.12 󱃾 prod (api) 4s
-#   ➜
 format = """
 $directory\
 $git_branch\
@@ -22,14 +19,14 @@ $aws\
 $cmd_duration"""
 
 add_newline = true
-command_timeout = 500 # a module slower than this is skipped, not waited on
-palette = "ayu"       # matches the Rex/Ghostty Ayu theme (rex/themes/Ayu)
+command_timeout = 500  # a module slower than this is skipped, not waited on
+palette = "ayu"  # matches the Rex/Ghostty Ayu theme (rex/themes/Ayu)
 
 [directory]
 format = "[$path]($style)[$read_only]($read_only_style) "
 style = "bold blue"
 read_only = " 󰌾"
-truncate_to_repo = true # inside a repo the path starts at the repo name
+truncate_to_repo = true  # inside a repo the path starts at the repo name
 truncation_length = 3
 truncation_symbol = "…/"
 
@@ -80,7 +77,7 @@ symbol = "⎈ "
 style = "blue"
 
 [kubernetes]
-disabled = false # shown everywhere: kubectl acts on this context wherever you are
+disabled = false  # shown everywhere: kubectl acts on this context wherever you are
 format = "[$symbol$context( \\($namespace\\))]($style) "
 symbol = "󱃾 "
 style = "cyan"
@@ -95,7 +92,7 @@ context_pattern = ".*prod.*"
 style = "bold red"
 
 [aws]
-format = "([ $profile]($style) )" # only when AWS_PROFILE is set; the default region alone is noise
+format = "([ $profile]($style) )"  # only when AWS_PROFILE is set; the default region alone is noise
 style = "orange"
 
 [terraform]
@@ -104,7 +101,7 @@ symbol = "󱁢 "
 style = "purple"
 
 [docker_context]
-format = "[$symbol$context]($style) " # only when not the default context
+format = "[$symbol$context]($style) "  # only when not the default context
 symbol = " "
 style = "blue"
 
