@@ -13,6 +13,4 @@
 
 # claude/settings.json is merged by the `claude` task instead: Claude Code
 # also keeps machine-only keys in that file.
-"~/.claude/CLAUDE.md" = "~/Documents/dotfiles/claude/CLAUDE.md"
-"~/.claude/RTK.md" = "~/Documents/dotfiles/claude/RTK.md"
 "~/.claude/keybindings.json" = "~/Documents/dotfiles/claude/keybindings.json"
