@@ -15,6 +15,8 @@ claude mcp get serena >/dev/null 2>&1 ||
   claude mcp add --scope user serena -- serena start-mcp-server --context claude-code --project-from-cwd
 claude mcp get codebase-memory-mcp >/dev/null 2>&1 ||
   claude mcp add --scope user codebase-memory-mcp -- codebase-memory-mcp
+# Off by default; without it each repo has to be indexed by hand.
+codebase-memory-mcp config set auto_index true || failed+=("codebase-memory-mcp auto_index")
 
 known=$(claude plugin marketplace list --json </dev/null)
 while read -r name repo; do
