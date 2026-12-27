@@ -1,0 +1,158 @@
+[bootstrap.settings.macos.dock]
+autohide = true
+autohide_delay = 0
+autohide_time_modifier = 0.5
+tilesize = 55
+show_recents = false
+apps = [
+  "/Applications/Google Chrome.app",
+  "/Applications/Rex.app",
+  "/Applications/Visual Studio Code.app",
+  "/Applications/Zed.app",
+  "/Applications/Claude.app",
+  "/System/Applications/Music.app",
+]
+
+[bootstrap.settings.macos.finder]
+show_pathbar = true
+preferred_view_style = "list"
+
+[bootstrap.settings.macos.trackpad]
+tap_to_click = true
+
+[bootstrap.settings.macos.defaults."com.apple.dock"]
+persistent-others = []
+mineffect = "scale"
+minimize-to-application = true
+expose-group-apps = true  # Mission Control groups windows by app
+wvous-br-corner = 1  # bottom-right hot corner off
+
+[bootstrap.settings.macos.defaults.NSGlobalDomain]
+AppleShowAllExtensions = true
+AppleInterfaceStyleSwitchesAutomatically = true
+NSWindowShouldDragOnGesture = true  # ctrl+cmd+drag moves a window from anywhere
+NSGlassTintAmount = 0.5
+"com.apple.swipescrolldirection" = false
+"com.apple.mouse.scaling" = 2.5
+"com.apple.mouse.doubleClickThreshold" = 0.2
+"com.apple.scrollwheel.scaling" = 0.75
+
+[bootstrap.settings.macos.defaults."com.apple.WindowManager"]
+EnableTiledWindowMargins = false
+StandardHideWidgets = true
+
+# Right-click in the bottom-right corner; swipes use four fingers, not three.
+[bootstrap.settings.macos.defaults."com.apple.AppleMultitouchTrackpad"]
+TrackpadRightClick = false
+TrackpadCornerSecondaryClick = 2
+TrackpadThreeFingerHorizSwipeGesture = 0
+TrackpadThreeFingerVertSwipeGesture = 0
+TrackpadThreeFingerTapGesture = 0
+
+[bootstrap.settings.macos.defaults."com.apple.driver.AppleBluetoothMultitouch.trackpad"]
+TrackpadRightClick = false
+TrackpadCornerSecondaryClick = 2
+TrackpadThreeFingerHorizSwipeGesture = 0
+TrackpadThreeFingerVertSwipeGesture = 0
+TrackpadThreeFingerTapGesture = 0
+
+[bootstrap.settings.macos.defaults."com.apple.screencapture"]
+showsClicks = true
+
+[bootstrap.settings.macos.defaults."com.apple.assistant.support"]
+"Assistant Enabled" = false  # Siri
+"Dictation Enabled" = false
+
+[bootstrap.settings.macos.defaults."com.apple.Siri"]
+StatusMenuVisible = false
+
+[bootstrap.settings.macos.defaults."com.apple.TextInputMenu"]
+visible = false
+
+[bootstrap.settings.macos.defaults."com.apple.Terminal"]
+SecureKeyboardEntry = true
+
+# Keyboard shortcuts. parameters = [character, key code, modifiers]
+[[bootstrap.settings.macos.defaults_entries]]  # Spotlight's cmd+space off; Vicinae takes it
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["64"]
+value = { enabled = false, value = { type = "standard", parameters = [32, 49, 1048576] } }
+
+[[bootstrap.settings.macos.defaults_entries]]  # cmd+shift+s copies a screenshot of an area
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["31"]
+value = { enabled = true, value = { type = "standard", parameters = [115, 1, 1179648] } }
+
+[[bootstrap.settings.macos.defaults_entries]]  # ctrl+space: previous input source
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["60"]
+value = { enabled = true, value = { type = "standard", parameters = [32, 49, 262144] } }
+
+[[bootstrap.settings.macos.defaults_entries]]  # ctrl+option+space: next input source
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["61"]
+value = { enabled = true, value = { type = "standard", parameters = [32, 49, 786432] } }
+
+[[bootstrap.settings.macos.defaults_entries]]  # dictation shortcut off
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["164"]
+value = { enabled = false, value = { type = "standard", parameters = [65535, 65535, 0] } }
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "com.apple.mouse.tapBehavior"
+host = "current"
+value = 1
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "com.apple.trackpad.enableSecondaryClick"
+host = "current"
+value = false
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "com.apple.trackpad.trackpadCornerClickBehavior"
+host = "current"
+value = 1
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "com.apple.trackpad.threeFingerHorizSwipeGesture"
+host = "current"
+value = 0
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "com.apple.trackpad.threeFingerVertSwipeGesture"
+host = "current"
+value = 0
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "com.apple.trackpad.threeFingerTapGesture"
+host = "current"
+value = 0
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.Spotlight"
+key = "MenuItemHidden"
+host = "current"
+value = true
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.screensaver"
+key = "idleTime"
+host = "current"
+value = 1200
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.universalcontrol"
+key = "DisableMagicEdges"  # don't push the pointer through to another Mac
+host = "current"
+value = true
