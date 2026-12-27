@@ -30,6 +30,9 @@ while read -r plugin; do
   claude plugin install "$plugin" </dev/null || failed+=("plugin $plugin")
 done < <(jq -r '.enabledPlugins | to_entries[] | select(.value) | .key' "$settings")
 
+# `plugin install` leaves out the packages claude-mem needs.
+compgen -G "$HOME/.claude/plugins/cache/thedotmack/claude-mem/*/node_modules" >/dev/null ||
+  npx -y claude-mem repair </dev/null || failed+=("claude-mem repair")
 npx -y claude-mem telemetry disable </dev/null || failed+=("claude-mem telemetry disable")
 
 if [ ${#failed[@]} -gt 0 ]; then
