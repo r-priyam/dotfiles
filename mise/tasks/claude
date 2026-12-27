@@ -16,10 +16,16 @@ command -v serena >/dev/null || uv tool install -p 3.13 serena-agent==2.1.0
 sed -i '' 's/^web_dashboard_open_on_launch:.*/web_dashboard_open_on_launch: false/' ~/.serena/serena_config.yml
 claude mcp get serena >/dev/null 2>&1 ||
   claude mcp add --scope user serena -- serena start-mcp-server --context claude-code --project-from-cwd
-claude mcp get codebase-memory-mcp >/dev/null 2>&1 ||
-  claude mcp add --scope user codebase-memory-mcp -- codebase-memory-mcp
+# It refuses to replace helper scripts from its older versions.
+rm -f ~/.claude/hooks/cbm-*
+# It saves its own path in the hooks. "latest" keeps working after an update.
+"$(dirname "$(mise where github:DeusData/codebase-memory-mcp)")/latest/codebase-memory-mcp" install -y --clients=claude || failed+=("codebase-memory-mcp install")
 # Off by default; without it each repo has to be indexed by hand.
 codebase-memory-mcp config set auto_index true || failed+=("codebase-memory-mcp auto_index")
+
+# Its own installer also gets the packages that `claude plugin install` leaves out.
+[ -f ~/.claude-mem/settings.json ] ||
+  npx -y claude-mem install --provider claude --no-auto-start </dev/null || failed+=("claude-mem install")
 
 known=$(claude plugin marketplace list --json </dev/null)
 while read -r name repo; do
@@ -33,9 +39,6 @@ while read -r plugin; do
   claude plugin install "$plugin" </dev/null || failed+=("plugin $plugin")
 done < <(jq -r '.enabledPlugins | to_entries[] | select(.value) | .key' "$settings")
 
-# `plugin install` leaves out the packages claude-mem needs.
-compgen -G "$HOME/.claude/plugins/cache/thedotmack/claude-mem/*/node_modules" >/dev/null ||
-  npx -y claude-mem repair </dev/null || failed+=("claude-mem repair")
 npx -y claude-mem telemetry disable </dev/null || failed+=("claude-mem telemetry disable")
 
 if [ ${#failed[@]} -gt 0 ]; then
