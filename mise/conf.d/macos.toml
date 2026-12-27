@@ -25,9 +25,14 @@ persistent-others = []
 mineffect = "scale"
 minimize-to-application = true
 expose-group-apps = true  # Mission Control groups windows by app
+showAppExposeGestureEnabled = true  # swipe down with four fingers: all windows of the current app
 wvous-br-corner = 1  # bottom-right hot corner off
 
+[bootstrap.settings.macos.defaults."com.apple.finder"]
+FXRemoveOldTrashItems = true  # empty items from the Trash after 30 days
+
 [bootstrap.settings.macos.defaults.NSGlobalDomain]
+AppleScrollerPagingBehavior = true  # clicking the scroll bar jumps to that spot
 AppleShowAllExtensions = true
 AppleInterfaceStyleSwitchesAutomatically = true
 NSWindowShouldDragOnGesture = true  # ctrl+cmd+drag moves a window from anywhere
@@ -153,3 +158,16 @@ domain = "com.apple.universalcontrol"
 key = "DisableMagicEdges"  # don't push the pointer through to another Mac
 host = "current"
 value = true
+
+# Menu bar: 2 shows an item, 8 hides it.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.controlcenter"
+key = "Bluetooth"
+host = "current"
+value = 2
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.controlcenter"
+key = "NowPlaying"
+host = "current"
+value = 8
