@@ -59,7 +59,6 @@ To add a tool or app, add a line to one of these and run `task setup`:
 | `mise/conf.d/tools.toml` | Languages and dev tools, with exact versions |
 | `mise/conf.d/packages.toml` | Apps and other command-line tools |
 | `mise/config.work.toml` | Tools for work Macs only |
-| `mise/config.personal.toml` | Apps for personal Macs only |
 
 To add a config file, put it in a folder here and add a line to
 `mise/conf.d/dotfiles.toml`. macOS settings are in `mise/conf.d/macos.toml`, with
