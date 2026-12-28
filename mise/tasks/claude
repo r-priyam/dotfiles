@@ -14,6 +14,8 @@ command -v serena >/dev/null || uv tool install -p 3.13 serena-agent==2.1.0
 [ -d ~/.serena ] || serena init
 # Don't open the dashboard in the browser each time Serena starts.
 sed -i '' 's/^web_dashboard_open_on_launch:.*/web_dashboard_open_on_launch: false/' ~/.serena/serena_config.yml
+# Keep Serena out of the menu bar. The dashboard still opens at http://localhost:24282/dashboard/.
+sed -i '' 's/^web_dashboard_interface:.*/web_dashboard_interface: browser/' ~/.serena/serena_config.yml
 claude mcp get serena >/dev/null 2>&1 ||
   claude mcp add --scope user serena -- serena start-mcp-server --context claude-code --project-from-cwd
 # It refuses to replace helper scripts from its older versions.
